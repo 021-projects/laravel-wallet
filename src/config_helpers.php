@@ -3,6 +3,7 @@
 namespace O21\LaravelWallet\ConfigHelpers;
 
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Str;
 
 function balance_tracking(?string $key = ''): array
 {
@@ -74,5 +75,20 @@ function num_precise_scale(): int
 
 function num_rounding_mode(): int|RoundingMode
 {
-    return config('wallet.numeric.rounding_mode', RoundingMode::DOWN);
+    $mode = config('wallet.numeric.rounding_mode') ?? 'Down';
+
+    if (! is_string($mode)) {
+        return $mode;
+    }
+
+    // The names are upper case (HALF_UP) in old brick/math versions and pascal case (HalfUp) since 0.15
+    $upper = strtoupper(preg_replace('/(?<=[a-z])(?=[A-Z])/', '_', $mode));
+
+    foreach ([Str::studly(strtolower($upper)), $upper] as $name) {
+        if (defined(RoundingMode::class.'::'.$name)) {
+            return constant(RoundingMode::class.'::'.$name);
+        }
+    }
+
+    throw new \InvalidArgumentException("Unknown rounding mode [$mode] in wallet.numeric.rounding_mode.");
 }
