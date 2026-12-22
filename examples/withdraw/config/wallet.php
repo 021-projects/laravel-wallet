@@ -66,6 +66,7 @@ return [
         // (like division, multiplication, etc.)
         'precise_scale' => 22,
 
-        'rounding_mode' => \Brick\Math\RoundingMode::DOWN,
+        // Name of a \Brick\Math\RoundingMode case: Down, Up, HalfUp, HalfEven, etc.
+        'rounding_mode' => 'Down',
     ]
 ];

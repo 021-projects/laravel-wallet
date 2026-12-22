@@ -1,5 +1,23 @@
 # Upgrade Guide
 
+## Rounding Mode Config
+
+**Likelihood Of Impact: High**
+
+brick/math 0.15 removed the upper case constants such as `RoundingMode::DOWN`. If you have published
+`config/wallet.php`, replace the constant with the name of the rounding mode, otherwise the application fails with
+`Undefined constant Brick\Math\RoundingMode::DOWN` once a newer brick/math is installed:
+
+```php
+'numeric' => [
+    'precise_scale' => 22,
+    'rounding_mode' => \Brick\Math\RoundingMode::DOWN, // [!code --]
+    'rounding_mode' => 'Down', // [!code ++]
+],
+```
+
+# Upgrading From 8.x To 9.x
+
 ## High Impact Changes
 - [Balance Tracking](#balance-tracking)
 - [Migration Helper Trait Removed](#migration-helper-trait-removed)

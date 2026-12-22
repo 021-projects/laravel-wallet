@@ -8,6 +8,8 @@ use O21\LaravelWallet\Models\Custodian;
 use O21\LaravelWallet\Models\Transaction;
 use Workbench\App\Models\User;
 
+use function O21\LaravelWallet\ConfigHelpers\num_rounding_mode;
+
 class ConfigTest extends TestCase
 {
     public function test_default_currency(): void
@@ -88,6 +90,43 @@ class ConfigTest extends TestCase
         $tx = deposit(100, 'USD')->to($user)->overcharge()->commit();
 
         $this->assertEquals('uuid', $tx->getRouteKeyName());
+    }
+
+    public function test_rounding_mode_names(): void
+    {
+        $scale = function (?string $mode) {
+            config(['wallet.numeric.rounding_mode' => $mode]);
+
+            return num('1.25')->scale(1, num_rounding_mode())->get();
+        };
+
+        $this->assertEquals('1.2', $scale('Down'));
+        $this->assertEquals('1.2', $scale('DOWN'));
+        $this->assertEquals('1.2', $scale(null));
+        $this->assertEquals('1.3', $scale('Up'));
+        $this->assertEquals('1.3', $scale('HalfUp'));
+        $this->assertEquals('1.3', $scale('HALF_UP'));
+        $this->assertEquals('1.2', $scale('HalfEven'));
+    }
+
+    public function test_rounding_mode_constant(): void
+    {
+        config(['wallet.numeric.rounding_mode' => 'Up']);
+        $mode = num_rounding_mode();
+
+        config(['wallet.numeric.rounding_mode' => $mode]);
+
+        $this->assertNotSame('Up', $mode);
+        $this->assertSame($mode, num_rounding_mode());
+    }
+
+    public function test_unknown_rounding_mode(): void
+    {
+        config(['wallet.numeric.rounding_mode' => 'Sideways']);
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        num_rounding_mode();
     }
 }
 
